@@ -1,14 +1,17 @@
-import { createClient } from 'redis';
+// lib/redis.js
+import Redis from "ioredis";
 
-const redisUrl = process.env.REDIS_URL || 'redis://localhost:6379';
-if (!globalThis.__redisClient) {
-  globalThis.__redisClient = createClient({ url: redisUrl });
-  globalThis.__redisClient.on('error', (err) => console.error('Redis error', err));
-}
-export async function getRedis() {
-  const client = globalThis.__redisClient;
-  if (!client.isOpen) {
-    await client.connect();
-  }
-  return client;
-}
+// Local Redis (default)
+const redisUrl = process.env.REDIS_URL || "redis://localhost:6379";
+
+const redis = new Redis(redisUrl);
+
+redis.on("connect", () => {
+  console.log("✅ Connected to Redis");
+});
+
+redis.on("error", (err) => {
+  console.error("❌ Redis connection error:", err);
+});
+
+export default redis;
